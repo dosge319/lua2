@@ -1,0 +1,817 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybris Menu</title>
+    <style>
+        /* CSS kısmında görsel yapıyı bozmamak için değişiklik yapmadım */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .phaze-menu {
+            width: 400px;
+            background: linear-gradient(135deg, #1e2a3a 0%, #0f1922 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.8),
+                        0 0 20px rgba(41, 128, 185, 0.3);
+            border: 1px solid rgba(41, 128, 185, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .phaze-menu.hidden {
+            display: none;
+        }
+
+        .phaze-header {
+            background: linear-gradient(135deg, #1a2530 0%, #0d1419 100%);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 2px solid rgba(41, 128, 185, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .phaze-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(41, 128, 185, 0.1) 50%, 
+                transparent 100%);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        .phaze-logo-icon {
+            width: 50px;
+            height: 50px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .phaze-logo-icon svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 10px rgba(41, 128, 185, 0.6));
+        }
+
+        .phaze-logo-text {
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .menu-container {
+            background: rgba(15, 25, 35, 0.95);
+        }
+
+        .menu-title-bar {
+            background: linear-gradient(90deg, #2c5364 0%, #203a43 100%);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(41, 128, 185, 0.2);
+        }
+
+        .back-btn {
+            background: rgba(41, 128, 185, 0.2);
+            border: 1px solid rgba(41, 128, 185, 0.4);
+            color: #2980b9;
+            font-size: 18px;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn.visible {
+            display: flex;
+        }
+
+        .back-btn:hover {
+            background: rgba(41, 128, 185, 0.4);
+            border-color: rgba(41, 128, 185, 0.6);
+            color: #3498db;
+            transform: translateX(-2px);
+        }
+
+        .menu-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-items {
+            max-height: 420px;
+            overflow-y: auto;
+            background: #0f1922;
+        }
+
+        .menu-items::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .menu-items::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .menu-items::-webkit-scrollbar-thumb {
+            background: rgba(41, 128, 185, 0.4);
+            border-radius: 4px;
+        }
+
+        .menu-items::-webkit-scrollbar-thumb:hover {
+            background: rgba(41, 128, 185, 0.6);
+        }
+
+        .menu-item {
+            padding: 16px 20px;
+            background: rgba(30, 45, 60, 0.4);
+            border-bottom: 1px solid rgba(41, 128, 185, 0.1);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0;
+            background: linear-gradient(90deg, rgba(41, 128, 185, 0.3) 0%, transparent 100%);
+            transition: width 0.2s;
+        }
+
+        .menu-item:hover {
+            background: rgba(41, 128, 185, 0.15);
+        }
+
+        .menu-item:hover::before {
+            width: 100%;
+        }
+
+        .menu-item.selected {
+            background: rgba(41, 128, 185, 0.25);
+            border-left: 3px solid #2980b9;
+            padding-left: 17px;
+        }
+
+        .menu-item.selected::before {
+            width: 100%;
+        }
+
+        .menu-item-name {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+
+        .menu-item.selected .menu-item-name {
+            font-weight: 500;
+            color: #3498db;
+        }
+
+        .menu-item-indicator {
+            color: #2980b9;
+            font-size: 18px;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+        }
+
+        .toggle-indicator {
+            padding: 5px 14px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+
+        .toggle-on {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            border: 1px solid rgba(46, 204, 113, 0.5);
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.3);
+        }
+
+        .toggle-off {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.5);
+        }
+
+        .search-icon {
+            color: #2980b9;
+            font-size: 16px;
+        }
+
+        .menu-footer {
+            background: linear-gradient(90deg, #2c5364 0%, #203a43 100%);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(41, 128, 185, 0.2);
+        }
+
+        .footer-left,
+        .footer-right {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-icon {
+            width: 16px;
+            height: 16px;
+            fill: #2980b9;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .menu-item {
+            animation: slideIn 0.3s ease forwards;
+        }
+
+        .key-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(41, 128, 185, 0.3);
+            display: flex;
+            gap: 15px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards 0.5s;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .key-hint-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 11px;
+        }
+
+        .key-hint-key {
+            background: rgba(41, 128, 185, 0.3);
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: #3498db;
+            font-weight: bold;
+            border: 1px solid rgba(41, 128, 185, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="phazeMenu" class="phaze-menu">
+        <div class="phaze-header">
+            <div class="phaze-logo-icon">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#3498db;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#2980b9;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 30 70 L 50 30 L 45 30 L 25 70 Z" fill="url(#blueGradient)"/>
+                    <path d="M 50 30 L 70 70 L 75 70 L 55 30 Z" fill="url(#blueGradient)"/>
+                    <path d="M 40 50 L 60 50 L 65 60 L 35 60 Z" fill="url(#blueGradient)"/>
+                </svg>
+            </div>
+            <div class="phaze-logo-text">Hybris</div>
+        </div>
+
+        <div class="menu-container">
+            <div class="menu-title-bar">
+                <button class="back-btn" onclick="goBack()">←</button>
+                <span class="menu-title" id="menuTitle">Ana Menü</span>
+            </div>
+
+            <div class="menu-items" id="menuItems">
+                </div>
+
+            <div class="menu-footer">
+                <span class="footer-left">
+                    <svg class="footer-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                    249616 | Aktif
+                </span>
+                <span class="footer-right" id="footerInfo">2/9</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="key-hint">
+        <div class="key-hint-item">
+            <span class="key-hint-key">↑↓</span>
+            <span>Gezin</span>
+        </div>
+        <div class="key-hint-item">
+            <span class="key-hint-key">Enter</span>
+            <span>Seç</span>
+        </div>
+        <div class="key-hint-item">
+            <span class="key-hint-key">ESC</span>
+            <span>Geri</span>
+        </div>
+        <div class="key-hint-item">
+            <span class="key-hint-key">F5</span>
+            <span>Aç/Kapat</span>
+        </div>
+    </div>
+
+    <script>
+        const menuData = {
+            main: {
+                title: "Ana Menü",
+                items: [
+                    { name: "Oyuncu", type: "submenu", target: "player" },
+                    { name: "Sunucu", type: "submenu", target: "server" },
+                    { name: "Silahlar", type: "submenu", target: "weapon" },
+                    { name: "Çatışma", type: "submenu", target: "combat" },
+                    { name: "Araç", type: "submenu", target: "vehicle" },
+                    { name: "Görsel", type: "submenu", target: "visual" },
+                    { name: "Diğer Özellikler", type: "submenu", target: "misc" },
+                    { name: "Ayarlar", type: "submenu", target: "settings" },
+                    { name: "Arama Yap", type: "action", action: "search" }
+                ]
+            },
+            player: {
+                title: "Oyuncu Özellikleri",
+                items: [
+                    { name: "Godmode", type: "toggle", state: false },
+                    { name: "Görünmezlik", type: "toggle", state: false },
+                    { name: "Hızlı Koşu", type: "toggle", state: false },
+                    { name: "Süper Zıplama", type: "toggle", state: false },
+                    { name: "Sınırsız Kondisyon", type: "toggle", state: false },
+                    { name: "Düşmeme (No Ragdoll)", type: "toggle", state: false },
+                    { name: "Can Yenile", type: "action", action: "healPlayer" },
+                    { name: "Zırhı Fullle", type: "action", action: "maxArmor" }
+                ]
+            },
+            server: {
+                title: "Sunucu Ayarları",
+                items: [
+                    { name: "Sunucu Bilgisi", type: "action", action: "serverInfo" },
+                    { name: "Oyuncu Listesi", type: "submenu", target: "playerList" },
+                    { name: "İzle (Spectate)", type: "action", action: "spectate" },
+                    { name: "Yanına Işınlan", type: "action", action: "tpPlayer" },
+                    { name: "Sunucu Eventleri", type: "submenu", target: "serverEvents" }
+                ]
+            },
+            weapon: {
+                title: "Silah Menüsü",
+                items: [
+                    { name: "Tüm Silahları Ver", type: "action", action: "giveWeapons" },
+                    { name: "Sınırsız Mermi", type: "toggle", state: false },
+                    { name: "Sekme Yok (No Recoil)", type: "toggle", state: false },
+                    { name: "Hızlı Ateş", type: "toggle", state: false },
+                    { name: "Tek Atışta Öldür", type: "toggle", state: false },
+                    { name: "Patlayıcı Mermiler", type: "toggle", state: false },
+                    { name: "Silahları Temizle", type: "action", action: "removeWeapons" }
+                ]
+            },
+            combat: {
+                title: "Çatışma Yardımı",
+                items: [
+                    { name: "Aimbot", type: "toggle", state: false },
+                    { name: "Triggerbot", type: "toggle", state: false },
+                    { name: "Sessiz Aim (Silent)", type: "toggle", state: false },
+                    { name: "Oyuncu ESP", type: "toggle", state: false },
+                    { name: "Otomatik Kafadan Vuruş", type: "toggle", state: false },
+                    { name: "Dönerek Vur (Spinbot)", type: "toggle", state: false }
+                ]
+            },
+            vehicle: {
+                title: "Araç Menüsü",
+                items: [
+                    { name: "Araç Çıkart", type: "submenu", target: "spawnVehicle" },
+                    { name: "Aracı Tamir Et", type: "action", action: "fixVehicle" },
+                    { name: "Araç Boost", type: "toggle", state: false },
+                    { name: "Gökkuşağı Rengi", type: "toggle", state: false },
+                    { name: "Araç Ölümsüzlüğü", type: "toggle", state: false },
+                    { name: "Uçuş Modu", type: "toggle", state: false },
+                    { name: "Aracı Sil", type: "action", action: "deleteVehicle" }
+                ]
+            },
+            visual: {
+                title: "Görsel Ayarlar",
+                items: [
+                    { name: "Oyuncu İsimleri (ESP)", type: "toggle", state: false },
+                    { name: "Araç ESP", type: "toggle", state: false },
+                    { name: "Gece Görüşü", type: "toggle", state: false },
+                    { name: "Termal Görüş", type: "toggle", state: false },
+                    { name: "Koordinatları Göster", type: "toggle", state: false },
+                    { name: "Nişangah (Crosshair)", type: "toggle", state: false },
+                    { name: "Sisi Kaldır", type: "toggle", state: false }
+                ]
+            },
+            misc: {
+                title: "Diğer Özellikler",
+                items: [
+                    { name: "İşarete Işınlan (WP)", type: "action", action: "tpWaypoint" },
+                    { name: "Duvar İçinden Geç (Noclip)", type: "toggle", state: false },
+                    { name: "Serbest Kamera", type: "toggle", state: false },
+                    { name: "Patlayıcı Silahı", type: "toggle", state: false },
+                    { name: "Silme Silahı", type: "toggle", state: false },
+                    { name: "Obje Çıkart", type: "submenu", target: "spawnProps" }
+                ]
+            },
+            settings: {
+                title: "Menü Ayarları",
+                items: [
+                    { name: "Menü Tuşunu Değiştir", type: "action", action: "changeKey" },
+                    { name: "Tema Rengi", type: "submenu", target: "theme" },
+                    { name: "Menü Boyutu", type: "action", action: "scale" },
+                    { name: "Bildirimler", type: "toggle", state: true },
+                    { name: "Ses Efektleri", type: "toggle", state: true },
+                    { name: "Ayarları Sıfırla", type: "action", action: "reset" }
+                ]
+            },
+            spawnVehicle: {
+                title: "Araç Çıkartma",
+                items: [
+                    { name: "Süper Arabalar", type: "submenu", target: "superCars" },
+                    { name: "Spor Arabalar", type: "submenu", target: "sportsCars" },
+                    { name: "Motosikletler", type: "submenu", target: "motorcycles" },
+                    { name: "Helikopterler", type: "submenu", target: "helicopters" },
+                    { name: "Uçaklar", type: "submenu", target: "planes" },
+                    { name: "Model İsmiyle Çıkart", type: "action", action: "customVehicle" }
+                ]
+            },
+            superCars: {
+                title: "Süper Arabalar",
+                items: [
+                    { name: "Adder", type: "action", action: "spawnAdder" },
+                    { name: "Zentorno", type: "action", action: "spawnZentorno" },
+                    { name: "T20", type: "action", action: "spawnT20" },
+                    { name: "Osiris", type: "action", action: "spawnOsiris" },
+                    { name: "Turismo R", type: "action", action: "spawnTurismo" },
+                    { name: "Entity XF", type: "action", action: "spawnEntity" }
+                ]
+            },
+            sportsCars: {
+                title: "Spor Arabalar",
+                items: [
+                    { name: "Elegy RH8", type: "action", action: "spawnElegy" },
+                    { name: "Jester", type: "action", action: "spawnJester" },
+                    { name: "Massacro", type: "action", action: "spawnMassacro" },
+                    { name: "Carbonizzare", type: "action", action: "spawnCarbon" },
+                    { name: "Alpha", type: "action", action: "spawnAlpha" }
+                ]
+            },
+            motorcycles: {
+                title: "Motosikletler",
+                items: [
+                    { name: "Hakuchou", type: "action", action: "spawnHakuchou" },
+                    { name: "Bati 801", type: "action", action: "spawnBati" },
+                    { name: "Akuma", type: "action", action: "spawnAkuma" },
+                    { name: "PCJ-600", type: "action", action: "spawnPCJ" },
+                    { name: "Ruffian", type: "action", action: "spawnRuffian" }
+                ]
+            },
+            helicopters: {
+                title: "Helikopterler",
+                items: [
+                    { name: "Buzzard", type: "action", action: "spawnBuzzard" },
+                    { name: "Savage", type: "action", action: "spawnSavage" },
+                    { name: "Valkyrie", type: "action", action: "spawnValkyrie" },
+                    { name: "Frogger", type: "action", action: "spawnFrogger" },
+                    { name: "Maverick", type: "action", action: "spawnMaverick" }
+                ]
+            },
+            planes: {
+                title: "Uçaklar",
+                items: [
+                    { name: "Hydra", type: "action", action: "spawnHydra" },
+                    { name: "Lazer", type: "action", action: "spawnLazer" },
+                    { name: "Luxor", type: "action", action: "spawnLuxor" },
+                    { name: "Titan", type: "action", action: "spawnTitan" },
+                    { name: "Shamal", type: "action", action: "spawnShamal" }
+                ]
+            },
+            playerList: {
+                title: "Oyuncu Listesi",
+                items: [
+                    { name: "Oyuncu 1 [ID: 1]", type: "submenu", target: "playerOptions" },
+                    { name: "Oyuncu 2 [ID: 2]", type: "submenu", target: "playerOptions" },
+                    { name: "Oyuncu 3 [ID: 3]", type: "submenu", target: "playerOptions" },
+                    { name: "Oyuncu 4 [ID: 4]", type: "submenu", target: "playerOptions" },
+                    { name: "Oyuncu 5 [ID: 5]", type: "submenu", target: "playerOptions" }
+                ]
+            },
+            playerOptions: {
+                title: "Oyuncu İşlemleri",
+                items: [
+                    { name: "Yanına Işınlan", type: "action", action: "tpToPlayer" },
+                    { name: "İzlemeye Başla", type: "action", action: "spectatePlayer" },
+                    { name: "Silah Ver", type: "action", action: "giveWeapon" },
+                    { name: "Dondur (Freeze)", type: "toggle", state: false },
+                    { name: "Patlat", type: "action", action: "explode" },
+                    { name: "Sunucudan At (Kick)", type: "action", action: "kickPlayer" }
+                ]
+            },
+            serverEvents: {
+                title: "Sunucu Eventleri",
+                items: [
+                    { name: "Tetikle Event 1", type: "action", action: "event1" },
+                    { name: "Tetikle Event 2", type: "action", action: "event2" },
+                    { name: "Tetikle Event 3", type: "action", action: "event3" },
+                    { name: "Özel Event Gönder", type: "action", action: "customEvent" }
+                ]
+            },
+            spawnProps: {
+                title: "Obje Çıkartma",
+                items: [
+                    { name: "Rampa", type: "action", action: "spawnRamp" },
+                    { name: "Duvar", type: "action", action: "spawnWall" },
+                    { name: "Konteyner", type: "action", action: "spawnContainer" },
+                    { name: "Bariyer", type: "action", action: "spawnBarrier" },
+                    { name: "Tüm Objeleri Sil", type: "action", action: "deleteProps" }
+                ]
+            },
+            theme: {
+                title: "Tema Rengi",
+                items: [
+                    { name: "Mavi (Varsayılan)", type: "action", action: "themeBlue" },
+                    { name: "Kırmızı", type: "action", action: "themeRed" },
+                    { name: "Yeşil", type: "action", action: "themeGreen" },
+                    { name: "Mor", type: "action", action: "themePurple" },
+                    { name: "Turuncu", type: "action", action: "themeOrange" },
+                    { name: "Pembe", type: "action", action: "themePink" }
+                ]
+            }
+        };
+
+        let currentMenu = "main";
+        let menuHistory = [];
+        let menuVisible = true;
+        let selectedIndex = 0;
+
+        function initMenu() {
+            renderMenu(currentMenu);
+            document.getElementById("phazeMenu").classList.remove("hidden");
+        }
+
+        function renderMenu(menuKey) {
+            const menu = menuData[menuKey];
+            const menuItemsContainer = document.getElementById("menuItems");
+            const menuTitle = document.getElementById("menuTitle");
+            const backBtn = document.querySelector(".back-btn");
+            const footerInfo = document.getElementById("footerInfo");
+
+            menuTitle.textContent = menu.title;
+
+            if (menuHistory.length > 0) {
+                backBtn.classList.add("visible");
+            } else {
+                backBtn.classList.remove("visible");
+            }
+
+            menuItemsContainer.innerHTML = "";
+            selectedIndex = 0;
+
+            menu.items.forEach((item, index) => {
+                const menuItem = document.createElement("div");
+                menuItem.className = "menu-item";
+                menuItem.style.animationDelay = `${index * 0.03}s`;
+                menuItem.dataset.index = index;
+
+                if (index === selectedIndex) {
+                    menuItem.classList.add("selected");
+                }
+
+                const itemName = document.createElement("span");
+                itemName.className = "menu-item-name";
+                itemName.textContent = item.name;
+
+                const indicator = document.createElement("span");
+                indicator.className = "menu-item-indicator";
+
+                if (item.type === "submenu") {
+                    indicator.textContent = "›";
+                } else if (item.type === "toggle") {
+                    indicator.className = `toggle-indicator ${item.state ? "toggle-on" : "toggle-off"}`;
+                    indicator.textContent = item.state ? "AÇIK" : "KAPALI";
+                } else if (item.type === "action") {
+                    if (item.action === "search") {
+                        indicator.className = "search-icon";
+                        indicator.textContent = "🔍";
+                    }
+                }
+
+                menuItem.appendChild(itemName);
+                menuItem.appendChild(indicator);
+                menuItemsContainer.appendChild(menuItem);
+            });
+
+            footerInfo.textContent = `${selectedIndex + 1}/${menu.items.length}`;
+        }
+
+        function navigateUp() {
+            const menu = menuData[currentMenu];
+            const menuItems = document.querySelectorAll(".menu-item");
+            
+            menuItems[selectedIndex].classList.remove("selected");
+            
+            if (selectedIndex > 0) {
+                selectedIndex--;
+            } else {
+                selectedIndex = menu.items.length - 1;
+            }
+            
+            menuItems[selectedIndex].classList.add("selected");
+            menuItems[selectedIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            document.getElementById("footerInfo").textContent = `${selectedIndex + 1}/${menu.items.length}`;
+        }
+
+        function navigateDown() {
+            const menu = menuData[currentMenu];
+            const menuItems = document.querySelectorAll(".menu-item");
+            
+            menuItems[selectedIndex].classList.remove("selected");
+            
+            if (selectedIndex < menu.items.length - 1) {
+                selectedIndex++;
+            } else {
+                selectedIndex = 0;
+            }
+            
+            menuItems[selectedIndex].classList.add("selected");
+            menuItems[selectedIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            document.getElementById("footerInfo").textContent = `${selectedIndex + 1}/${menu.items.length}`;
+        }
+
+        function selectItem() {
+            const menu = menuData[currentMenu];
+            const item = menu.items[selectedIndex];
+            const menuItems = document.querySelectorAll(".menu-item");
+            const indicator = menuItems[selectedIndex].querySelector(".menu-item-indicator, .toggle-indicator");
+
+            if (item.type === "submenu") {
+                navigateToMenu(item.target);
+            } else if (item.type === "toggle") {
+                item.state = !item.state;
+                indicator.className = `toggle-indicator ${item.state ? "toggle-on" : "toggle-off"}`;
+                indicator.textContent = item.state ? "AÇIK" : "KAPALI";
+                
+                console.log(`${item.name}: ${item.state ? "Aktif" : "Pasif"}`);
+                
+                if (typeof SendNUIMessage !== 'undefined') {
+                    SendNUIMessage({
+                        action: 'toggleFeature',
+                        feature: item.name,
+                        state: item.state
+                    });
+                }
+            } else if (item.type === "action") {
+                executeAction(item.action, item.name);
+            }
+        }
+
+        function navigateToMenu(targetMenu) {
+            menuHistory.push(currentMenu);
+            currentMenu = targetMenu;
+            renderMenu(currentMenu);
+        }
+
+        function goBack() {
+            if (menuHistory.length > 0) {
+                currentMenu = menuHistory.pop();
+                renderMenu(currentMenu);
+            }
+        }
+
+        function executeAction(action, name) {
+            console.log(`Eylem yürütüldü: ${action} - ${name}`);
+            
+            if (typeof SendNUIMessage !== 'undefined') {
+                SendNUIMessage({
+                    action: 'executeAction',
+                    actionName: action,
+                    itemName: name
+                });
+            } else {
+                alert(`${name} aktif edildi!`);
+            }
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "F5") {
+                e.preventDefault();
+                const menu = document.getElementById("phazeMenu");
+                menu.classList.toggle("hidden");
+                menuVisible = !menuVisible;
+                
+                if (typeof SendNUIMessage !== 'undefined') {
+                    SendNUIMessage({
+                        action: 'closeMenu'
+                    });
+                }
+            }
+            
+            if (menuVisible && !document.getElementById("phazeMenu").classList.contains("hidden")) {
+                if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    navigateUp();
+                }
+                
+                if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    navigateDown();
+                }
+                
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    selectItem();
+                }
+                
+                if (e.key === "Escape" || e.key === "Backspace") {
+                    e.preventDefault();
+                    goBack();
+                }
+            }
+        });
+
+        document.addEventListener("click", (e) => {
+            const menuItem = e.target.closest(".menu-item");
+            if (menuItem && menuVisible) {
+                const index = parseInt(menuItem.dataset.index);
+                const menuItems = document.querySelectorAll(".menu-item");
+                
+                menuItems[selectedIndex].classList.remove("selected");
+                selectedIndex = index;
+                menuItems[selectedIndex].classList.add("selected");
+                
+                selectItem();
+            }
+        });
+
+        initMenu();
+    </script>
+</body>
+</html>
